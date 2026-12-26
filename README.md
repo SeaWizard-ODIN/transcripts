@@ -40,7 +40,7 @@ Turns a Spotify podcast transcript into a single Markdown file with front matter
 The file is large (around 7 to 8 MB), so the Sources view may take a moment to load. Keep the JSON and any generated Markdown private, because they contain the show's transcript. The `.gitignore` already excludes them.
 The file is large, around 7 to 8 MB, so the Sources view may take a moment to load.
 
-## Usage
+## Running on Windows
 
 1. Put the JSON in the same folder as `spotify_to_md.py`.
 2. Optional: paste the Spotify episode description into `description.txt` in the same folder.
@@ -49,6 +49,54 @@ The file is large, around 7 to 8 MB, so the Sources view may take a moment to lo
 
 ```powershell
 python spotify_to_md.py your-episode.json
+```
+
+The Markdown file appears next to the JSON, with the same name and a `.md` extension.
+
+## Running on macOS
+
+The script runs on macOS with Python 3 and no extra packages. The commands below use Terminal.
+
+### Install
+
+Check what's installed:
+
+```bash
+python3 --version
+git --version
+```
+
+If `python3` isn't found, install Homebrew from brew.sh, then run:
+
+```bash
+brew install python gh
+```
+
+### Getting the transcript JSON
+
+1. Open the episode at open.spotify.com in Chrome, and log in.
+2. Click **Transcript** under the episode.
+3. Press **Cmd+Option+I** to open DevTools, then click the **Sources** tab.
+
+![DevTools open](docs/images/01-devtools.png)
+
+4. Under `open.spotify.com > episode`, find the file whose name starts with the episode ID and click it.
+
+![Transcript file in Sources](docs/images/02-sources-file.png)
+
+5. Click inside the file, then press **Cmd+A** and **Cmd+C** to copy everything.
+
+![Everything selected](docs/images/03-copy.png)
+
+6. Open TextEdit and choose **Format > Make Plain Text** (or press **Cmd+Shift+T**). Paste with **Cmd+V**, then choose **File > Save**. Name the file `YYYY-MM-DD_episode-name.json`, and check that it doesn't end in `.txt`. Save it in the project folder. Or paste into VSCode and save from there.
+
+The file is large, around 7 to 8 MB, so the Sources view may take a moment to load.
+
+### Running the script
+
+```bash
+cd ~/Documents/transcripts
+python3 spotify_to_md.py your-episode.json
 ```
 
 The Markdown file appears next to the JSON, with the same name and a `.md` extension.

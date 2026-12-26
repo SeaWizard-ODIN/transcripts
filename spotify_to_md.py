@@ -15,13 +15,14 @@ PUBLISHED = "" # YYYY-MM-DD
 GUESTS = [""]
 SOURCE = "" # website or podcast feed URL, e.g. https://www.spotify.com/podcast/episode/abc123
 SPEAKER_NAMES = {                             # replace Spotify's "Speaker N" labels once you know who is who
-    "Speaker 1": "First Name Last Name (FNL)",
-    "Speaker 2": "First Name Last Name (FNL)",
+    "Speaker 1": "Speaker 1",
+    "Speaker 2": "Speaker 2",
 }
 TAG_KEYWORDS = {                              # tag: word starts that suggest it
-    "word1": ["word1"],
-    "word2": ["word2"],
-    "word3": ["word3"],
+    "identity": ["identity"],
+    "entrepreneurship": ["entrepreneur", "business"],
+    "running": ["run", "marathon"],
+    "stories": ["story", "stories"],
 }
 MIN_TAG_HITS = 5        # a keyword must appear this often in the transcript to count as a text tag
 PARA_SECONDS = 60       # start a new paragraph about every minute within one speaker's turn
@@ -44,15 +45,23 @@ chapters.append(chapter)
 speaker = None        # the speaker currently talking
 seen_speakers = []    # speakers in the order they first appear
 para = None           # the paragraph being built, or None
+last_name = None      # who spoke the previous paragraph; reset at each chapter start
 
 def finish_para():
-    # Save the open paragraph into the current chapter, then clear it
-    global para
-    if para and para["parts"]:
-        head = f"[{ts(para['start'])}]"
-        if para["speaker"]:
-            head += f" {SPEAKER_NAMES.get(para['speaker'], para['speaker'])}:"
-        chapter["paras"].append(f"**{head}** " + " ".join(para["parts"]))
+    """Store the paragraph collected so far in the current chapter. Show the speaker and timestamp only when the speaker changes."""
+    global para, last_name
+    if not para:
+        return  # nothing collected, so nothing to store
+    text = " ".join(para["parts"]).strip()
+    name = SPEAKER_NAMES.get(para["speaker"])
+    if name is None:
+        # Only two people speak, so an unmapped label must be whoever did not speak last
+        name = next(n for n in SPEAKER_NAMES.values() if n != last_name)
+    if name != last_name:
+        chapter["paras"].append(f"**[{ts(para['start'])}] {name}:** {text}")
+        last_name = name
+    else:
+        chapter["paras"].append(text)  # same speaker carrying on: no label
     para = None
 
 # Walk through the transcript in order
@@ -70,6 +79,7 @@ for section in data.get("section", []):
         elif title:
             chapter = {"title": title, "start": section.get("startMs", 0), "paras": []}
             chapters.append(chapter)
+            last_name = None  # the first paragraph of this chapter shows its speaker
 
     # Text sections hold one spoken sentence
     elif isinstance(section.get("text"), dict) and "sentence" in section["text"]:
@@ -81,6 +91,7 @@ for section in data.get("section", []):
             finish_para()
 
 finish_para()
+print("chapters:", len(chapters), "with text:", sum(1 for c in chapters if c["paras"]))
 real = [ch for ch in chapters if ch["paras"]]   # chapters that actually contain text
 
 # ---- Tags: from chapter titles (the TOC) and from the transcript text ----
@@ -113,7 +124,7 @@ out += ["## Episode Chapters <!-- omit in toc -->", ""]
 out += [f"- [{ch['title']}](#{slug(ch['title'])})" for ch in real]
 out.append("")
 for ch in real:
-    out += [f"## {ch['title']}", "", f"*Starts at {ts(ch['start'])}*", ""]
+    out += [f"## {ch['title']}", ""]
     for p in ch["paras"]:
         out += [p, ""]
 

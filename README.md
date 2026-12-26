@@ -1,3 +1,5 @@
+Scripts for turning Spotify transcript exports into Markdown with a table of contents, chapters and tags.
+Transcripts and generated outputs are not stored in this repo.
 # transcripts
 
 Turns a Spotify podcast transcript into a single Markdown file with front matter, a linked table of contents, chapters and keyword tags.
@@ -35,6 +37,7 @@ Turns a Spotify podcast transcript into a single Markdown file with front matter
 
 ![Save as in Notepad](docs/images/04-save-as.png)
 
+The file is large (around 7 to 8 MB), so the Sources view may take a moment to load. Keep the JSON and any generated Markdown private, because they contain the show's transcript. The `.gitignore` already excludes them.
 The file is large, around 7 to 8 MB, so the Sources view may take a moment to load.
 
 ## Usage
